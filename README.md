@@ -29,18 +29,24 @@ Tipos comunes: `texto`, `textarea`, `correo`, `opciones`/`select`, `checkbox`,
 `fechaHora`, `fechaVariante` y `zonaArchivos`/`FileZone`.
 
 `fechaVariante` muestra las opciones configuradas en `opcionesFechaVariable`,
-un arreglo de objetos `{ id, label, value }`. La institución define el `label`
-que verá el ciudadano y el `value` numérico que representa el costo base. El
-formulario guarda el `id` interno seleccionado. Las reglas de mora por mes se
+un arreglo de objetos `{ id, label, value }`. La herramienta asigna un `id`
+UUID a cada opción. La institución define el `label` que verá el ciudadano y
+el `value` numérico que representa el costo base. El formulario envía el UUID
+seleccionado. El servidor resuelve el costo desde la opción configurada y no
+usa un precio enviado por el cliente. Las reglas de mora por mes se
 configuran aparte en `reglasMoraPorMes`, con un registro por mes que contiene
 `mes`, `tieneMora` y `multiplicador`. El servidor consulta el mes actual de
 Guatemala; si ese mes tiene mora, multiplica el costo base seleccionado por el
-factor configurado, que inicia en `2`. El selector empieza vacío con
+factor configurado, que inicia en `2`. El dropdown muestra el label y el costo
+base, por ejemplo `Pago regular (Q100.00)`. Si el mes actual tiene mora, también
+muestra solo el recargo adicional: para x2, `Pago regular (Q100.00) + Mora
+Q100.00`; para x3, `Pago regular (Q100.00) + Mora Q200.00`. Los meses y sus
+reglas no se muestran como opciones. El selector empieza vacío con
 `Seleccioná una opción`.
 React Hook Form puede inicializarlo con el `id` guardado para mostrarlo
 seleccionado en expedientes existentes. La propiedad `requerido` activa la
-validación habitual del formulario. Se conserva compatibilidad con campos
-anteriores configurados con `multaPorMes`.
+validación habitual del formulario. Las reglas mensuales nunca se agregan como
+opciones visibles del dropdown.
 
 ```js
 {

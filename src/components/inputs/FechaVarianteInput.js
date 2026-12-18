@@ -1,39 +1,67 @@
 import { buildRules } from '../../utils/buildRules';
 import { ExclamationCircleIcon } from '@heroicons/react/24/outline';
 
-const LEGACY_MONTHS = [
-  { value: '01', label: 'Enero' },
-  { value: '02', label: 'Febrero' },
-  { value: '03', label: 'Marzo' },
-  { value: '04', label: 'Abril' },
-  { value: '05', label: 'Mayo' },
-  { value: '06', label: 'Junio' },
-  { value: '07', label: 'Julio' },
-  { value: '08', label: 'Agosto' },
-  { value: '09', label: 'Septiembre' },
-  { value: '10', label: 'Octubre' },
-  { value: '11', label: 'Noviembre' },
-  { value: '12', label: 'Diciembre' },
-];
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-const getDropdownOptions = (config) => {
-  if (Array.isArray(config.opcionesFechaVariable)) {
-    return config.opcionesFechaVariable
-      .filter((option) => (
-        typeof (option?.id ?? option?.value) === 'string' &&
-        (option.id ?? option.value).length > 0 &&
-        typeof option.label === 'string' &&
-        option.label.trim().length > 0
-      ))
-      .map((option) => ({
-        ...option,
-        dropdownValue: option.id ?? option.value,
-      }));
+const getCurrentMonth = () => new Intl.DateTimeFormat('en-US', {
+  month: '2-digit',
+  timeZone: 'America/Guatemala',
+}).format(new Date());
+
+const getCurrentMonthRule = (config) => {
+  const month = getCurrentMonth();
+  const rules = config.reglasMoraPorMes;
+
+  if (Array.isArray(rules)) {
+    return rules.find((rule) => String(rule?.mes || '').padStart(2, '0') === month);
   }
 
-  if (!config.multaPorMes || typeof config.multaPorMes !== 'object') return [];
+  return rules && typeof rules === 'object' ? rules[month] : null;
+};
 
-  return LEGACY_MONTHS.filter((month) => Object.hasOwn(config.multaPorMes, month.value));
+const formatQuetzales = (amount) => `Q${new Intl.NumberFormat('en-US', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+}).format(amount)}`;
+
+const getDisplayLabel = (option, monthRule) => {
+  const baseCost = Number(option.value);
+  if (!Number.isFinite(baseCost) || baseCost <= 0) return option.label;
+
+  const labelWithoutPrice = option.label.replace(/\s*\(Q\s*[\d,.]+\)\s*$/i, '').trim();
+  const label = labelWithoutPrice || option.label.trim();
+  const baseAmountMinor = Math.round(baseCost * 100);
+  const baseAmount = formatQuetzales(baseAmountMinor / 100);
+  const hasMora = monthRule?.tieneMora === true || monthRule?.tieneMora === 'si';
+  const configuredMultiplier = Number(monthRule?.multiplicador ?? monthRule?.factor ?? 2);
+  const multiplier = Number.isSafeInteger(configuredMultiplier) && configuredMultiplier >= 1
+    ? configuredMultiplier
+    : 2;
+  const moraAmountMinor = hasMora ? baseAmountMinor * (multiplier - 1) : 0;
+  const moraAmount = Number.isSafeInteger(moraAmountMinor) && moraAmountMinor > 0
+    ? ` + Mora ${formatQuetzales(moraAmountMinor / 100)}`
+    : '';
+
+  return `${label} (${baseAmount})${moraAmount}`;
+};
+
+const getDropdownOptions = (config) => {
+  if (!Array.isArray(config.opcionesFechaVariable)) return [];
+
+  const monthRule = getCurrentMonthRule(config);
+
+  return config.opcionesFechaVariable
+    .filter((option) => (
+      typeof option?.id === 'string' &&
+      UUID_PATTERN.test(option.id) &&
+      typeof option.label === 'string' &&
+      option.label.trim().length > 0
+    ))
+    .map((option) => ({
+      ...option,
+      dropdownValue: option.id,
+      displayLabel: getDisplayLabel(option, monthRule),
+    }));
 };
 
 const FechaVarianteInput = ({
@@ -76,7 +104,7 @@ const FechaVarianteInput = ({
           <option value="">{config.holder || 'Seleccioná una opción'}</option>
           {options.map((option) => (
             <option key={option.dropdownValue} value={option.dropdownValue}>
-              {option.label}
+              {option.displayLabel}
             </option>
           ))}
         </select>

@@ -1415,29 +1415,45 @@ var TextSlugInput_default = TextInputSlug;
 // src/components/inputs/FechaVarianteInput.js
 import { ExclamationCircleIcon as ExclamationCircleIcon15 } from "@heroicons/react/24/outline";
 import { jsx as jsx24, jsxs as jsxs24 } from "react/jsx-runtime";
-var LEGACY_MONTHS = [
-  { value: "01", label: "Enero" },
-  { value: "02", label: "Febrero" },
-  { value: "03", label: "Marzo" },
-  { value: "04", label: "Abril" },
-  { value: "05", label: "Mayo" },
-  { value: "06", label: "Junio" },
-  { value: "07", label: "Julio" },
-  { value: "08", label: "Agosto" },
-  { value: "09", label: "Septiembre" },
-  { value: "10", label: "Octubre" },
-  { value: "11", label: "Noviembre" },
-  { value: "12", label: "Diciembre" }
-];
-var getDropdownOptions = (config) => {
-  if (Array.isArray(config.opcionesFechaVariable)) {
-    return config.opcionesFechaVariable.filter((option) => typeof (option?.id ?? option?.value) === "string" && (option.id ?? option.value).length > 0 && typeof option.label === "string" && option.label.trim().length > 0).map((option) => ({
-      ...option,
-      dropdownValue: option.id ?? option.value
-    }));
+var UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+var getCurrentMonth = () => new Intl.DateTimeFormat("en-US", {
+  month: "2-digit",
+  timeZone: "America/Guatemala"
+}).format(/* @__PURE__ */ new Date());
+var getCurrentMonthRule = (config) => {
+  const month = getCurrentMonth();
+  const rules = config.reglasMoraPorMes;
+  if (Array.isArray(rules)) {
+    return rules.find((rule) => String(rule?.mes || "").padStart(2, "0") === month);
   }
-  if (!config.multaPorMes || typeof config.multaPorMes !== "object") return [];
-  return LEGACY_MONTHS.filter((month) => Object.hasOwn(config.multaPorMes, month.value));
+  return rules && typeof rules === "object" ? rules[month] : null;
+};
+var formatQuetzales = (amount) => `Q${new Intl.NumberFormat("en-US", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2
+}).format(amount)}`;
+var getDisplayLabel = (option, monthRule) => {
+  const baseCost = Number(option.value);
+  if (!Number.isFinite(baseCost) || baseCost <= 0) return option.label;
+  const labelWithoutPrice = option.label.replace(/\s*\(Q\s*[\d,.]+\)\s*$/i, "").trim();
+  const label = labelWithoutPrice || option.label.trim();
+  const baseAmountMinor = Math.round(baseCost * 100);
+  const baseAmount = formatQuetzales(baseAmountMinor / 100);
+  const hasMora = monthRule?.tieneMora === true || monthRule?.tieneMora === "si";
+  const configuredMultiplier = Number(monthRule?.multiplicador ?? monthRule?.factor ?? 2);
+  const multiplier = Number.isSafeInteger(configuredMultiplier) && configuredMultiplier >= 1 ? configuredMultiplier : 2;
+  const moraAmountMinor = hasMora ? baseAmountMinor * (multiplier - 1) : 0;
+  const moraAmount = Number.isSafeInteger(moraAmountMinor) && moraAmountMinor > 0 ? ` + Mora ${formatQuetzales(moraAmountMinor / 100)}` : "";
+  return `${label} (${baseAmount})${moraAmount}`;
+};
+var getDropdownOptions = (config) => {
+  if (!Array.isArray(config.opcionesFechaVariable)) return [];
+  const monthRule = getCurrentMonthRule(config);
+  return config.opcionesFechaVariable.filter((option) => typeof option?.id === "string" && UUID_PATTERN.test(option.id) && typeof option.label === "string" && option.label.trim().length > 0).map((option) => ({
+    ...option,
+    dropdownValue: option.id,
+    displayLabel: getDisplayLabel(option, monthRule)
+  }));
 };
 var FechaVarianteInput = ({
   config,
@@ -1474,7 +1490,7 @@ var FechaVarianteInput = ({
           `,
           children: [
             /* @__PURE__ */ jsx24("option", { value: "", children: config.holder || "Seleccion\xE1 una opci\xF3n" }),
-            options.map((option) => /* @__PURE__ */ jsx24("option", { value: option.dropdownValue, children: option.label }, option.dropdownValue))
+            options.map((option) => /* @__PURE__ */ jsx24("option", { value: option.dropdownValue, children: option.displayLabel }, option.dropdownValue))
           ]
         }
       ),
