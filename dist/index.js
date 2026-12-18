@@ -1412,6 +1412,93 @@ var TextInputSlug = ({ config, register, errors, disabled }) => {
 };
 var TextSlugInput_default = TextInputSlug;
 
+// src/components/inputs/FechaVarianteInput.js
+import { ExclamationCircleIcon as ExclamationCircleIcon15 } from "@heroicons/react/24/outline";
+import { jsx as jsx24, jsxs as jsxs24 } from "react/jsx-runtime";
+var LEGACY_MONTHS = [
+  { value: "01", label: "Enero" },
+  { value: "02", label: "Febrero" },
+  { value: "03", label: "Marzo" },
+  { value: "04", label: "Abril" },
+  { value: "05", label: "Mayo" },
+  { value: "06", label: "Junio" },
+  { value: "07", label: "Julio" },
+  { value: "08", label: "Agosto" },
+  { value: "09", label: "Septiembre" },
+  { value: "10", label: "Octubre" },
+  { value: "11", label: "Noviembre" },
+  { value: "12", label: "Diciembre" }
+];
+var getDropdownOptions = (config) => {
+  if (Array.isArray(config.opcionesFechaVariable)) {
+    return config.opcionesFechaVariable.filter((option) => typeof (option?.id ?? option?.value) === "string" && (option.id ?? option.value).length > 0 && typeof option.label === "string" && option.label.trim().length > 0).map((option) => ({
+      ...option,
+      dropdownValue: option.id ?? option.value
+    }));
+  }
+  if (!config.multaPorMes || typeof config.multaPorMes !== "object") return [];
+  return LEGACY_MONTHS.filter((month) => Object.hasOwn(config.multaPorMes, month.value));
+};
+var FechaVarianteInput = ({
+  config,
+  register,
+  errors,
+  disabled,
+  labelColor,
+  inputTextColor,
+  inputBgColor
+}) => {
+  const hasError = !!errors?.[config.nombre];
+  const options = getDropdownOptions(config);
+  return /* @__PURE__ */ jsxs24("div", { className: "flex flex-col gap-1", children: [
+    /* @__PURE__ */ jsx24("label", { htmlFor: config.nombre, className: "text-sm font-medium", style: { color: labelColor }, children: config.customLabel || config.label }),
+    /* @__PURE__ */ jsxs24("div", { className: "relative", children: [
+      /* @__PURE__ */ jsxs24(
+        "select",
+        {
+          id: config.nombre,
+          "aria-invalid": hasError,
+          "aria-describedby": hasError ? `${config.nombre}-error` : void 0,
+          disabled,
+          ...register(config.nombre, buildRules(config)),
+          style: {
+            color: inputTextColor,
+            backgroundColor: disabled ? "#F3F4F6" : inputBgColor
+          },
+          className: `
+            w-full min-h-11 px-3 py-2 rounded-lg border text-sm transition
+            focus:outline-none focus:ring-2 focus:ring-[#30A5E9] focus:ring-offset-1
+            ${disabled ? "cursor-not-allowed" : ""}
+            ${hasError ? "border-red-500 pr-10" : "border-gray-300"}
+            letraTipoLight
+          `,
+          children: [
+            /* @__PURE__ */ jsx24("option", { value: "", children: config.holder || "Seleccion\xE1 una opci\xF3n" }),
+            options.map((option) => /* @__PURE__ */ jsx24("option", { value: option.dropdownValue, children: option.label }, option.dropdownValue))
+          ]
+        }
+      ),
+      hasError && /* @__PURE__ */ jsx24(
+        ExclamationCircleIcon15,
+        {
+          "aria-hidden": "true",
+          className: "absolute right-8 top-2 h-6 w-6 text-red-500 pointer-events-none"
+        }
+      )
+    ] }),
+    hasError && /* @__PURE__ */ jsx24(
+      "span",
+      {
+        id: `${config.nombre}-error`,
+        role: "alert",
+        className: "text-xs text-red-500 letraTipoRegular",
+        children: errors[config.nombre].message
+      }
+    )
+  ] });
+};
+var FechaVarianteInput_default = FechaVarianteInput;
+
 // src/utils/evaluateCondition.js
 var evaluateRule = (rule, getValue, options) => {
   const { fields, ignoredFieldTypes, strictEquality, currentStepId } = options;
@@ -1458,18 +1545,18 @@ var evaluateCondition = (conditions, getValue, {
 };
 
 // src/components/inputs/FormBuilder.js
-import { jsx as jsx24, jsxs as jsxs24 } from "react/jsx-runtime";
+import { jsx as jsx25, jsxs as jsxs25 } from "react/jsx-runtime";
 var ADVANCED_FIELD_TYPES = /* @__PURE__ */ new Set(["textoInterno", "rangoFechas"]);
 var DETAIL_HIDDEN_TYPES = /* @__PURE__ */ new Set(["archivo", "zonaArchivos", "FileZone"]);
 var FieldLabel = ({ label, required, note, labelColor }) => {
   const [open, setOpen] = useState(false);
-  return /* @__PURE__ */ jsxs24("div", { className: "flex items-center gap-1", children: [
-    /* @__PURE__ */ jsxs24("span", { className: "text-sm font-medium letraTipoRegular", style: { color: labelColor }, children: [
+  return /* @__PURE__ */ jsxs25("div", { className: "flex items-center gap-1", children: [
+    /* @__PURE__ */ jsxs25("span", { className: "text-sm font-medium letraTipoRegular", style: { color: labelColor }, children: [
       label,
-      required && /* @__PURE__ */ jsx24("span", { className: "ml-1 text-red-500", children: "*" })
+      required && /* @__PURE__ */ jsx25("span", { className: "ml-1 text-red-500", children: "*" })
     ] }),
-    note && /* @__PURE__ */ jsxs24("div", { className: "relative", children: [
-      /* @__PURE__ */ jsx24(
+    note && /* @__PURE__ */ jsxs25("div", { className: "relative", children: [
+      /* @__PURE__ */ jsx25(
         InformationCircleIcon3,
         {
           "aria-label": note,
@@ -1480,7 +1567,7 @@ var FieldLabel = ({ label, required, note, labelColor }) => {
           onMouseLeave: () => setOpen(false)
         }
       ),
-      open && /* @__PURE__ */ jsx24("div", { role: "tooltip", className: "absolute left-0 top-6 z-50 w-56 rounded-md border bg-white p-3 text-xs text-gray-600 shadow-lg", children: note })
+      open && /* @__PURE__ */ jsx25("div", { role: "tooltip", className: "absolute left-0 top-6 z-50 w-56 rounded-md border bg-white p-3 text-xs text-gray-600 shadow-lg", children: note })
     ] })
   ] });
 };
@@ -1506,65 +1593,67 @@ var renderField = (field, sharedProps, advanced) => {
   const config = {
     ...field,
     requerido: !sharedProps.modoDetalle && field.soloDashboard ? false : field.requerido,
-    customLabel: /* @__PURE__ */ jsx24(FieldLabel, { label: field.label, required: field.requerido, note: field.nota, labelColor: sharedProps.labelColor })
+    customLabel: /* @__PURE__ */ jsx25(FieldLabel, { label: field.label, required: field.requerido, note: field.nota, labelColor: sharedProps.labelColor })
   };
   const commonProps = { ...sharedProps, config };
   switch (field.tipo) {
     case "texto":
-      return /* @__PURE__ */ jsx24(TextInput_default, { ...commonProps });
+      return /* @__PURE__ */ jsx25(TextInput_default, { ...commonProps });
     case "textoInterno":
-      return advanced ? /* @__PURE__ */ jsx24(TextSlugInput_default, { ...commonProps }) : null;
+      return advanced ? /* @__PURE__ */ jsx25(TextSlugInput_default, { ...commonProps }) : null;
     case "textarea":
-      return /* @__PURE__ */ jsx24(TextAreaInput_default, { ...commonProps });
+      return /* @__PURE__ */ jsx25(TextAreaInput_default, { ...commonProps });
     case "correo":
-      return /* @__PURE__ */ jsx24(EmailInput_default, { ...commonProps });
+      return /* @__PURE__ */ jsx25(EmailInput_default, { ...commonProps });
     case "opciones":
     case "select":
-      return /* @__PURE__ */ jsx24(SelectInput_default, { ...commonProps });
+      return /* @__PURE__ */ jsx25(SelectInput_default, { ...commonProps });
     case "checkbox":
-      return /* @__PURE__ */ jsx24(CheckboxInput_default, { ...commonProps });
+      return /* @__PURE__ */ jsx25(CheckboxInput_default, { ...commonProps });
     case "estado":
-      return /* @__PURE__ */ jsx24(EstadoBadgeInput_default, { config: field, value: field.valor });
+      return /* @__PURE__ */ jsx25(EstadoBadgeInput_default, { config: field, value: field.valor });
     case "informativo":
-      return /* @__PURE__ */ jsx24(InformationalInput_default, { config: field });
+      return /* @__PURE__ */ jsx25(InformationalInput_default, { config: field });
     case "tituloInformativo":
-      return /* @__PURE__ */ jsx24(InformationalTitleInput_default, { config: field });
+      return /* @__PURE__ */ jsx25(InformationalTitleInput_default, { config: field });
     case "listaDinamica":
-      return /* @__PURE__ */ jsx24(DynamicListInput_default, { ...commonProps });
+      return /* @__PURE__ */ jsx25(DynamicListInput_default, { ...commonProps });
     case "color":
-      return /* @__PURE__ */ jsx24(ColorInput_default, { ...commonProps });
+      return /* @__PURE__ */ jsx25(ColorInput_default, { ...commonProps });
     case "hipervinculo":
-      return /* @__PURE__ */ jsx24(HyperlinkInput_default, { ...commonProps });
+      return /* @__PURE__ */ jsx25(HyperlinkInput_default, { ...commonProps });
     case "numero":
-      return /* @__PURE__ */ jsx24(NumberInput_default, { ...commonProps });
+      return /* @__PURE__ */ jsx25(NumberInput_default, { ...commonProps });
     case "selectSearch":
-      return /* @__PURE__ */ jsx24(SelectSearchInput_default, { ...commonProps });
+      return /* @__PURE__ */ jsx25(SelectSearchInput_default, { ...commonProps });
     case "selectSearchMultiple":
-      return /* @__PURE__ */ jsx24(SelectMultiSearchInput_default, { ...commonProps });
+      return /* @__PURE__ */ jsx25(SelectMultiSearchInput_default, { ...commonProps });
     case "archivo":
-      return /* @__PURE__ */ jsx24(FileInput_default, { ...commonProps });
+      return /* @__PURE__ */ jsx25(FileInput_default, { ...commonProps });
     case "reglas":
-      return /* @__PURE__ */ jsx24(RuleBuilder_default, { ...commonProps });
+      return /* @__PURE__ */ jsx25(RuleBuilder_default, { ...commonProps });
     case "listaObjetos":
-      return /* @__PURE__ */ jsx24(DynamicObjectListInput_default, { ...commonProps });
+      return /* @__PURE__ */ jsx25(DynamicObjectListInput_default, { ...commonProps });
     case "fecha":
-      return /* @__PURE__ */ jsx24(FechaInput_default, { ...commonProps });
+      return /* @__PURE__ */ jsx25(FechaInput_default, { ...commonProps });
     case "fechaHora":
-      return /* @__PURE__ */ jsx24(FechaHoraInput_default, { ...commonProps });
+      return /* @__PURE__ */ jsx25(FechaHoraInput_default, { ...commonProps });
+    case "fechaVariante":
+      return /* @__PURE__ */ jsx25(FechaVarianteInput_default, { ...commonProps });
     case "rangoFechas":
-      return advanced ? /* @__PURE__ */ jsx24(RangeDateInput_default, { ...commonProps }) : null;
+      return advanced ? /* @__PURE__ */ jsx25(RangeDateInput_default, { ...commonProps }) : null;
     case "zonaArchivos":
     case "FileZone":
-      return /* @__PURE__ */ jsx24(FileZoneInput_default, { ...commonProps });
+      return /* @__PURE__ */ jsx25(FileZoneInput_default, { ...commonProps });
     default:
       return null;
   }
 };
-var renderFieldRows = (rows, sharedProps, advanced) => rows.map((row, rowIndex) => /* @__PURE__ */ jsx24("div", { className: "flex w-full flex-col gap-4 md:flex-row", children: row.map((field) => {
+var renderFieldRows = (rows, sharedProps, advanced) => rows.map((row, rowIndex) => /* @__PURE__ */ jsx25("div", { className: "flex w-full flex-col gap-4 md:flex-row", children: row.map((field) => {
   const span = Math.min(field.columna || 12, 12);
   const offset = field.columnaOffset || 0;
   const isInformationalField = ["informativo", "tituloInformativo"].includes(field.tipo);
-  return /* @__PURE__ */ jsx24(
+  return /* @__PURE__ */ jsx25(
     "div",
     {
       className: `w-full md:w-auto ${isInformationalField ? "md:flex md:items-end" : ""}`,
@@ -1621,7 +1710,7 @@ var FormBuilder = ({
     currentStepId
   };
   const rows = buildRows(visibleFields);
-  return /* @__PURE__ */ jsx24("div", { className: "form-kit flex w-full flex-col gap-6", children: renderFieldRows(rows, sharedProps, advanced) });
+  return /* @__PURE__ */ jsx25("div", { className: "form-kit flex w-full flex-col gap-6", children: renderFieldRows(rows, sharedProps, advanced) });
 };
 var FormBuilder_default = FormBuilder;
 export {

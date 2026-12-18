@@ -24,6 +24,7 @@ import FileZoneInput from './FileZoneInput';
 import FechaHoraInput from './FechaHoraInput';
 import RangeDateInput from './RangeDateInput';
 import TextSlugInput from './TextSlugInput';
+import FechaVarianteInput from './FechaVarianteInput';
 import { evaluateCondition } from '../../utils/evaluateCondition';
 
 const ADVANCED_FIELD_TYPES = new Set(['textoInterno', 'rangoFechas']);
@@ -105,6 +106,7 @@ const renderField = (field, sharedProps, advanced) => {
     case 'listaObjetos': return <DynamicObjectListInput {...commonProps} />;
     case 'fecha': return <FechaInput {...commonProps} />;
     case 'fechaHora': return <FechaHoraInput {...commonProps} />;
+    case 'fechaVariante': return <FechaVarianteInput {...commonProps} />;
     case 'rangoFechas': return advanced ? <RangeDateInput {...commonProps} /> : null;
     case 'zonaArchivos':
     case 'FileZone': return <FileZoneInput {...commonProps} />;

@@ -28,20 +28,22 @@ const FORM_FIELDS = [
   { nombre: 'responsables', label: 'Responsables', tipo: 'listaObjetos', campos: [{ nombre: 'nombre', label: 'Nombre', tipo: 'texto' }, { nombre: 'cargo', label: 'Cargo', tipo: 'texto' }, { nombre: 'area', label: 'Área', tipo: 'select', opciones: [{ value: 'legal', label: 'Legal' }, { value: 'tecnica', label: 'Técnica' }] }], columna: 12, orden: 12 },
   { nombre: 'fechaInicio', label: 'Fecha de inicio', tipo: 'fecha', columna: 6, orden: 13 },
   { nombre: 'fechaReunion', label: 'Fecha y hora de reunión', tipo: 'fechaHora', columna: 6, orden: 14 },
-  { nombre: 'documentoPrincipal', label: 'Documento principal', tipo: 'archivo', permitidos: [{ value: 'pdf' }], columna: 6, orden: 15 },
-  { nombre: 'anexos', label: 'Documentos anexos', tipo: 'zonaArchivos', permitidos: [{ value: 'pdf' }, { value: 'png' }, { value: 'jpg' }], columna: 6, orden: 16 },
-  { nombre: 'condiciones', label: 'Condiciones del campo', tipo: 'reglas', columna: 12, orden: 17 },
-  { nombre: 'nombreOtro', label: 'Nombre de otro tipo', tipo: 'texto', holder: 'Especifica el tipo', columna: 6, orden: 18, condiciones: { and: [{ campo: 'tipoEntidad', operador: 'equals', valor: 'otro' }] } },
-  { nombre: 'estado', label: 'Estado actual', tipo: 'estado', valor: 'Activo', columna: 6, orden: 19 },
-  { nombre: 'soloDashboard', label: 'Campo solo visible en dashboard', tipo: 'texto', holder: 'Solo en modo detalle', soloDashboard: true, columna: 6, orden: 20 },
-  { nombre: 'nombreInterno', label: 'Identificador interno (slug)', tipo: 'textoInterno', holder: 'identificador_interno', columna: 6, orden: 21 },
-  { nombre: 'rangoFecha', label: 'Filtro por rango de fechas', tipo: 'rangoFechas', columna: 12, orden: 22 },
-  { nombre: 'seccionInstitucion', label: 'Datos de la institución', tipo: 'tituloInformativo', columna: 6, orden: 23 },
-  { nombre: 'contactoInstitucion', label: 'Contacto de la institución', tipo: 'texto', holder: 'Ej. Ana Pérez', columna: 6, orden: 24 },
+  { nombre: 'periodoPago', label: 'Periodo de pago', tipo: 'fechaVariante', requerido: true, opcionesFechaVariable: [{ id: 'periodo-regular', label: 'Pago regular', value: 100 }, { id: 'periodo-atrasado', label: 'Pago atrasado', value: 100 }], columna: 6, orden: 15 },
+  { nombre: 'documentoPrincipal', label: 'Documento principal', tipo: 'archivo', permitidos: [{ value: 'pdf' }], columna: 6, orden: 16 },
+  { nombre: 'anexos', label: 'Documentos anexos', tipo: 'zonaArchivos', permitidos: [{ value: 'pdf' }, { value: 'png' }, { value: 'jpg' }], columna: 6, orden: 17 },
+  { nombre: 'condiciones', label: 'Condiciones del campo', tipo: 'reglas', columna: 12, orden: 18 },
+  { nombre: 'nombreOtro', label: 'Nombre de otro tipo', tipo: 'texto', holder: 'Especifica el tipo', columna: 6, orden: 19, condiciones: { and: [{ campo: 'tipoEntidad', operador: 'equals', valor: 'otro' }] } },
+  { nombre: 'estado', label: 'Estado actual', tipo: 'estado', valor: 'Activo', columna: 6, orden: 20 },
+  { nombre: 'soloDashboard', label: 'Campo solo visible en dashboard', tipo: 'texto', holder: 'Solo en modo detalle', soloDashboard: true, columna: 6, orden: 21 },
+  { nombre: 'nombreInterno', label: 'Identificador interno (slug)', tipo: 'textoInterno', holder: 'identificador_interno', columna: 6, orden: 22 },
+  { nombre: 'rangoFecha', label: 'Filtro por rango de fechas', tipo: 'rangoFechas', columna: 12, orden: 23 },
+  { nombre: 'seccionInstitucion', label: 'Datos de la institución', tipo: 'tituloInformativo', columna: 6, orden: 24 },
+  { nombre: 'contactoInstitucion', label: 'Contacto de la institución', tipo: 'texto', holder: 'Ej. Ana Pérez', columna: 6, orden: 25 },
 ];
 
 const INITIAL_VALUES = {
   tipoEntidad: 'publica',
+  mesTramite: '02',
   sistemas: [{ value: 'Sistema de gestión' }],
   responsables: [{ nombre: 'Ana Pérez', cargo: 'Coordinadora', area: 'legal' }],
 };
@@ -102,7 +104,7 @@ const PlaygroundActions = ({ readOnly, notice, onReset }) => (
 
 const PlaygroundFooter = ({ advanced, readOnly }) => (
   <footer className="mt-10 flex flex-wrap gap-x-5 gap-y-2 border-t border-slate-200 pt-5 text-xs text-slate-500">
-    <span>Versión local: form-kit 0.5.0</span>
+    <span>Versión local: form-kit 0.7.0</span>
     <span>Avanzados: {advanced ? 'activos' : 'inactivos'}</span>
     <span>Modo: {readOnly ? 'solo lectura' : 'edición'}</span>
   </footer>

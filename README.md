@@ -26,7 +26,39 @@ Tipos comunes: `texto`, `textarea`, `correo`, `opciones`/`select`, `checkbox`,
 `informativo`, `tituloInformativo`, `estado`, `listaDinamica`, `color`,
 `hipervinculo`, `numero`, `selectSearch`,
 `selectSearchMultiple`, `archivo`, `reglas`, `listaObjetos`, `fecha`,
-`fechaHora` y `zonaArchivos`/`FileZone`.
+`fechaHora`, `fechaVariante` y `zonaArchivos`/`FileZone`.
+
+`fechaVariante` muestra las opciones configuradas en `opcionesFechaVariable`,
+un arreglo de objetos `{ id, label, value }`. La institución define el `label`
+que verá el ciudadano y el `value` numérico que representa el costo base. El
+formulario guarda el `id` interno seleccionado. Las reglas de mora por mes se
+configuran aparte en `reglasMoraPorMes`, con un registro por mes que contiene
+`mes`, `tieneMora` y `multiplicador`. El servidor consulta el mes actual de
+Guatemala; si ese mes tiene mora, multiplica el costo base seleccionado por el
+factor configurado, que inicia en `2`. El selector empieza vacío con
+`Seleccioná una opción`.
+React Hook Form puede inicializarlo con el `id` guardado para mostrarlo
+seleccionado en expedientes existentes. La propiedad `requerido` activa la
+validación habitual del formulario. Se conserva compatibilidad con campos
+anteriores configurados con `multaPorMes`.
+
+```js
+{
+  nombre: 'periodoPago',
+  label: 'Periodo de pago',
+  tipo: 'fechaVariante',
+  requerido: true,
+  opcionesFechaVariable: [
+    { id: 'periodo-regular', label: 'Pago regular', value: 100 },
+    { id: 'periodo-atrasado', label: 'Pago atrasado', value: 100 },
+  ],
+  reglasMoraPorMes: [
+    { mes: '01', tieneMora: false, multiplicador: 2 },
+    { mes: '02', tieneMora: true, multiplicador: 2 },
+    // ...de marzo a diciembre
+  ],
+}
+```
 
 Con el modo avanzado se habilitan `textoInterno` (campo slug) y `rangoFechas`.
 El campo `soloDashboard` y el modo de solo lectura `modoDetalle` conservan el
